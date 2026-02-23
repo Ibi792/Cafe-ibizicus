@@ -658,6 +658,74 @@ section {
 }
 
 /* ============================================
+   Menu Search + Filter Bar
+   ============================================ */
+.menu-search-section {
+    padding: 2.5rem 0 1.5rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.menu-search-bar {
+    position: relative;
+    max-width: 480px;
+    margin: 0 auto 1.5rem;
+}
+
+.menu-search-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.menu-search-input {
+    width: 100%;
+    padding: 0.875rem 1rem 0.875rem 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--text-primary);
+    background: var(--background);
+    transition: var(--transition-fast);
+    appearance: none;
+}
+
+.menu-search-input:focus {
+    outline: none;
+    border-color: var(--coffee-latte);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px rgba(213, 181, 154, 0.2);
+}
+
+.menu-search-input::placeholder {
+    color: var(--text-muted);
+}
+
+/* Cancel button injected by WebKit — style to match */
+.menu-search-input::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+
+.menu-empty-state {
+    text-align: center;
+    padding: 5rem 0;
+}
+
+.menu-empty-state p {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+}
+
+.menu-empty-state strong {
+    color: var(--text-primary);
+}
+
+/* ============================================
    Spaces Section
    ============================================ */
 .spaces-grid {

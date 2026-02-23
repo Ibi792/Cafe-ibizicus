@@ -1,3 +1,4 @@
+import { useState, useMemo } from 'react'
 import PageHeader from '../components/PageHeader'
 import MenuItemCard from '../components/MenuItemCard'
 import FeatureCard from '../components/FeatureCard'
@@ -35,6 +36,21 @@ const pastryItems = [
   { image: 'https://images.unsplash.com/photo-1604152135912-04a022e23696?w=400&h=250&fit=crop&q=80', imageAlt: 'Energy bites', title: 'Energy Bites', price: '$5.00', description: 'Oats, almond butter, honey, and dark chocolate. Pack of 4 power-packed bites.' },
 ]
 
+const allMenuItems = [
+  ...coffeeItems.map(item => ({ ...item, category: 'coffee' })),
+  ...teaItems.map(item => ({ ...item, category: 'tea' })),
+  ...foodItems.map(item => ({ ...item, category: 'food' })),
+  ...pastryItems.map(item => ({ ...item, category: 'pastry' })),
+]
+
+const CATEGORIES = [
+  { id: 'all', label: 'All Items' },
+  { id: 'coffee', label: 'Coffee & Espresso' },
+  { id: 'tea', label: 'Tea & Drinks' },
+  { id: 'food', label: 'Food' },
+  { id: 'pastry', label: 'Pastries & Snacks' },
+]
+
 const workstationTiers = [
   { icon: '\uD83D\uDD51', title: 'Hourly Pass', description: '$15/hour for full workstation access including all software and peripherals.', price: '$15/hr' },
   { icon: '\uD83C\uDF1E', title: 'Day Pass', description: 'Full day access (8 hours) with complimentary coffee and priority seating.', price: '$80/day' },
@@ -42,6 +58,26 @@ const workstationTiers = [
 ]
 
 function Menu() {
+  const [searchTerm, setSearchTerm] = useState('')
+  const [activeCategory, setActiveCategory] = useState('all')
+
+  const filteredItems = useMemo(() => {
+    const term = searchTerm.toLowerCase()
+    return allMenuItems.filter(item => {
+      const matchesSearch =
+        term === '' ||
+        item.title.toLowerCase().includes(term) ||
+        item.description.toLowerCase().includes(term)
+      const matchesCategory = activeCategory === 'all' || item.category === activeCategory
+      return matchesSearch && matchesCategory
+    })
+  }, [searchTerm, activeCategory])
+
+  function clearFilters() {
+    setSearchTerm('')
+    setActiveCategory('all')
+  }
+
   return (
     <>
       <PageHeader
@@ -49,68 +85,59 @@ function Menu() {
         subtitle="Fuel your creativity with our artisan coffee, fresh food, and designer-inspired specialty drinks."
       />
 
-      {/* Coffee & Espresso */}
+      {/* Search + Filter Bar */}
+      <section className="menu-search-section">
+        <div className="container">
+          <div className="menu-search-bar">
+            <svg className="menu-search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true">
+              <path fillRule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clipRule="evenodd" />
+            </svg>
+            <input
+              type="search"
+              className="menu-search-input"
+              placeholder="Search by name or description…"
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+              aria-label="Search menu items"
+            />
+          </div>
+          <div className="menu-categories" role="group" aria-label="Filter by category">
+            {CATEGORIES.map(cat => (
+              <button
+                key={cat.id}
+                className={`menu-category${activeCategory === cat.id ? ' active' : ''}`}
+                onClick={() => setActiveCategory(cat.id)}
+                aria-pressed={activeCategory === cat.id}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Filtered Menu Items */}
       <section>
         <div className="container">
-          <div className="section-header">
-            <h2>Coffee & Espresso</h2>
-            <p>Crafted with care using ethically sourced beans roasted locally.</p>
-          </div>
-          <div className="menu-grid">
-            {coffeeItems.map((item, index) => (
-              <MenuItemCard key={index} {...item} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Tea & Specialty Drinks */}
-      <section className="about-section">
-        <div className="container">
-          <div className="section-header">
-            <h2>Tea & Specialty Drinks</h2>
-            <p>Not a coffee person? We've got you covered with premium alternatives.</p>
-          </div>
-          <div className="menu-grid">
-            {teaItems.map((item, index) => (
-              <MenuItemCard key={index} {...item} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Food */}
-      <section>
-        <div className="container">
-          <div className="section-header">
-            <h2>Food</h2>
-            <p>Fresh, wholesome options to keep you energized throughout the day.</p>
-          </div>
-          <div className="menu-grid">
-            {foodItems.map((item, index) => (
-              <MenuItemCard key={index} {...item} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Pastries & Snacks */}
-      <section className="about-section">
-        <div className="container">
-          <div className="section-header">
-            <h2>Pastries & Snacks</h2>
-            <p>Sweet and savory treats baked fresh daily.</p>
-          </div>
-          <div className="menu-grid">
-            {pastryItems.map((item, index) => (
-              <MenuItemCard key={index} {...item} />
-            ))}
-          </div>
+          {filteredItems.length > 0 ? (
+            <div className="menu-grid">
+              {filteredItems.map((item, index) => (
+                <MenuItemCard key={index} {...item} />
+              ))}
+            </div>
+          ) : (
+            <div className="menu-empty-state">
+              <p>No items match <strong>"{searchTerm}"</strong>{activeCategory !== 'all' ? ` in ${CATEGORIES.find(c => c.id === activeCategory)?.label}` : ''}.</p>
+              <button className="btn btn-primary" onClick={clearFilters}>
+                Clear filters
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
       {/* Workstation Rental */}
-      <section>
+      <section className="about-section">
         <div className="container">
           <div className="section-header">
             <h2>Workstation Rental</h2>
